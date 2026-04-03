@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>멤버 전용 아지트</title>
+    <style>
+        :root { --primary: #4A90E2; --secondary: #67b26f; }
+        body { font-family: 'Pretendard', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .container { background: #fff; width: 100%; max-width: 400px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; }
+        
+        /* 탭 스타일 */
+        .tabs { display: flex; background: #eee; }
+        .tab { flex: 1; padding: 15px; text-align: center; cursor: pointer; font-weight: bold; color: #777; transition: 0.3s; }
+        .tab.active { background: #fff; color: var(--primary); border-bottom: 3px solid var(--primary); }
+
+        .content { padding: 30px; display: none; }
+        .content.active { display: block; }
+        .hidden { display: none !important; }
+
+        h2 { text-align: center; color: #333; margin-top: 0; }
+        label { display: block; margin-top: 10px; font-size: 0.85rem; font-weight: 600; color: #555; }
+        input, select, textarea { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .gender-row { display: flex; gap: 15px; align-items: center; padding: 10px 0; }
+
+        button { width: 100%; padding: 15px; border: none; border-radius: 10px; color: white; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 15px; transition: 0.3s; }
+        .btn-blue { background: var(--primary); }
+        .btn-green { background: var(--secondary); }
+        
+        /* 마이페이지 스타일 */
+        .info-card { background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid var(--primary); }
+        .stat { display: flex; justify-content: space-between; margin: 5px 0; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="tab-menu" class="tabs">
+        <div id="t-login" class="tab active" onclick="openTab('login')">로그인</div>
+        <div id="t-join" class="tab" onclick="openTab('join')">회원가입</div>
+    </div>
+
+    <div id="login" class="content active">
+        <h2>반가워! 👋</h2>
+        <input type="text" id="login-name" placeholder="이름" required>
+        <input type="password" id="login-pw" placeholder="비밀번호" required>
+        <button onclick="login()" class="btn-blue">접속하기</button>
+    </div>
+
+    <div id="join" class="content">
+        <h2>멤버 등록 ✨</h2>
+        <form action="https://script.google.com/macros/s/AKfycbz3zlZCmd8J1qFT0690A8Z-z9Ppn57c3Eskw94udildVdcPc7JT0qNvTjwVZ9W8JihWcg/exec" method="POST">
+            <input type="hidden" name="action" value="join">
+            <div class="grid">
+                <div>
+                    <label>이름</label>
+                    <input type="text" name="user_name" required>
+                </div>
+                <div>
+                    <label>성별</label>
+                    <div class="gender-row">
+                        <label><input type="radio" name="gender" value="남" checked> 남</label>
+                        <label><input type="radio" name="gender" value="여"> 여</label>
+                    </div>
+                </div>
+            </div>
+            <div class="grid">
+                <div><label>나이</label><input type="number" name="user_age"></div>
+                <div><label>연락처</label><input type="tel" name="user_tel" placeholder="010-0000-0000"></div>
+            </div>
+            <label>잘 하는 것 / 원하는 일</label>
+            <input type="text" name="user_skill">
+            <label>비밀번호 (로그인용)</label>
+            <input type="password" name="user_pw" required>
+            <label>활동 각오</label>
+            <textarea name="user_mind" rows="2"></textarea>
+            <button type="submit" class="btn-green">정보 등록 완료</button>
+        </form>
+    </div>
+
+    <div id="mypage" class="content">
+        <h2 id="welcome-msg">내 프로필</h2>
+        <div class="info-card">
+            <div class="stat"><span>내 등급:</span> <b id="user-grade">-</b></div>
+            <div class="stat"><span>내 경력:</span> <b id="user-exp">-</b></div>
+            <div class="stat"><span>보유 포인트:</span> <b id="user-point">0 P</b></div>
+        </div>
+        <hr>
+        <h4 style="margin: 15px 0 5px 0;">내 정보 수정</h4>
+        <form action="https://script.google.com/macros/s/AKfycbz3zlZCmd8J1qFT0690A8Z-z9Ppn57c3Eskw94udildVdcPc7JT0qNvTjwVZ9W8JihWcg/exec" method="POST">
+            <input type="hidden" name="action" value="update">
+            <input type="hidden" name="row" id="user-row">
+            <label>새 이름</label>
+            <input type="text" name="new_name" id="edit-name">
+            <label>새 비밀번호</label>
+            <input type="password" name="new_pw" id="edit-pw">
+            <button type="submit" class="btn-blue">수정 내용 저장</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbz3zlZCmd8J1qFT0690A8Z-z9Ppn57c3Eskw94udildVdcPc7JT0qNvTjwVZ9W8JihWcg/exec";
+
+    function openTab(tabName) {
+        document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        document.getElementById('t-' + tabName).classList.add('active');
+    }
+
+    async function login() {
+        const name = document.getElementById('login-name').value;
+        const pw = document.getElementById('login-pw').value;
+        
+        try {
+            const response = await fetch(`${GAS_URL}?name=${encodeURIComponent(name)}&pw=${encodeURIComponent(pw)}`);
+            const data = await response.json();
+
+            if (data.error) {
+                alert(data.error);
+            } else {
+                // 로그인 성공 시 화면 전환
+                document.getElementById('tab-menu').classList.add('hidden');
+                document.getElementById('login').classList.remove('active');
+                document.getElementById('join').classList.remove('active');
+                document.getElementById('mypage').classList.add('active');
+                
+                // 데이터 채우기
+                document.getElementById('welcome-msg').innerText = `${data.name}님 환영합니다!`;
+                document.getElementById('user-grade').innerText = data.grade;
+                document.getElementById('user-exp').innerText = data.exp;
+                document.getElementById('user-point').innerText = `${data.point} P`;
+                document.getElementById('user-row').value = data.row;
+                document.getElementById('edit-name').value = data.name;
+                document.getElementById('edit-pw').value = data.pw;
+            }
+        } catch (e) {
+            alert("로그인 중 오류가 발생했습니다.");
+        }
+    }
+</script>
+
+</body>
+</html>
