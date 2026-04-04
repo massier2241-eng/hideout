@@ -29,10 +29,20 @@
             background: var(--silver); color: var(--dark-blue); font-weight: bold; cursor: pointer;
         }
         .link-text { margin-top: 20px; font-size: 0.8rem; color: var(--silver); cursor: pointer; display: block; }
+        
+        /* 카드 및 버튼 스타일 */
         .profile-card { background: rgba(255,255,255,0.08); border-radius: 15px; padding: 20px; margin-bottom: 20px; border-left: 5px solid var(--silver); text-align: left; }
         .point-box { font-size: 2rem; font-weight: 800; color: var(--gold); margin: 10px 0; }
         .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .btn-sub { background: rgba(189, 195, 197, 0.15); border: 1px solid var(--silver); color: var(--white); padding: 12px; border-radius: 10px; text-decoration: none; font-size: 0.85rem; text-align: center; }
+        .btn-sub { background: rgba(189, 195, 197, 0.15); border: 1px solid var(--silver); color: var(--white); padding: 12px; border-radius: 10px; text-decoration: none; font-size: 0.85rem; text-align: center; cursor: pointer; }
+        
+        /* 상점 아이템 스타일 */
+        .item-card { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(189, 195, 197, 0.2); border-radius: 12px; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .item-info { text-align: left; }
+        .item-name { font-weight: bold; font-size: 0.95rem; color: var(--white); }
+        .item-desc { font-size: 0.75rem; color: var(--silver); margin-top: 3px; }
+        .buy-btn { background: var(--gold); color: #000; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
+        .buy-btn:active { transform: scale(0.95); }
     </style>
 </head>
 <body>
@@ -40,7 +50,7 @@
     <div id="login-page" class="container active">
         <h2>AZIT LOGIN</h2>
         <input type="text" id="login-name" placeholder="이름 입력">
-        <input type="password" id="login-pw" placeholder="비밀번호(전화번호 뒤 4자리)">
+        <input type="password" id="login-pw" placeholder="비밀번호">
         <button id="login-btn" class="btn-main" onclick="handleLogin()">접속하기</button>
         <span class="link-text" onclick="showPage('join-page')">처음이신가요? 입사 신청하기</span>
     </div>
@@ -53,12 +63,12 @@
                 <select name="성별" style="flex: 1;"><option value="남">남</option><option value="여">여</option></select>
                 <input type="number" name="나이" placeholder="나이" style="flex: 1;" required>
             </div>
-            <input type="text" name="전화번호" placeholder="전화번호 (01012345678)" required>
-            <input type="text" name="관심분야" placeholder="관심 분야">
+            <input type="text" name="전화번호" placeholder="전화번호" required>
+            <input type="text" name="관심분야" placeholder="관심 분야 (예: 삼성 라이온즈)">
             <textarea name="각오" placeholder="입사 각오 한마디!" rows="3"></textarea>
             <button type="button" id="join-btn" class="btn-main" onclick="handleJoin()">제출하기</button>
         </form>
-        <span class="link-text" onclick="showPage('login-page')">이미 계정이 있나요? 로그인</span>
+        <span class="link-text" onclick="showPage('login-page')">로그인으로 돌아가기</span>
     </div>
 
     <div id="main-page" class="container">
@@ -66,19 +76,29 @@
         <div class="profile-card">
             <p style="margin: 0; font-size: 1.2rem;"><span id="display-name">사용자</span> 사원 👑</p>
             <div id="display-point" class="point-box">0 P</div>
-            <p id="display-goal" style="font-size: 0.8rem; color: var(--silver); margin: 0;">각오: </p>
+            <p id="display-goal" style="font-size: 0.8rem; color: var(--silver); margin: 0;">등급: </p>
         </div>
         <div class="menu-grid">
-            <a href="#" class="btn-sub">📋 사원 명부</a>
-            <a href="#" class="btn-sub">🎁 상점</a>
-            <a href="#" class="btn-sub">💬 게시판</a>
-            <a href="#" class="btn-sub" id="admin-only-btn" style="background: #e74c3c; border:none; display:none;">🔒 관리자</a>
+            <div class="btn-sub" onclick="alert('준비 중입니다!')">📋 사원 명부</div>
+            <div class="btn-sub" onclick="openShop()">🎁 상점</div>
+            <div class="btn-sub" onclick="alert('게시판 준비 중!')">💬 게시판</div>
+            <div class="btn-sub" id="admin-only-btn" style="background: #e74c3c; border:none; display:none;">🔒 관리자</div>
         </div>
         <span class="link-text" onclick="location.reload()" style="margin-top: 30px;">로그아웃</span>
     </div>
 
+    <div id="shop-page" class="container">
+        <h2>AZIT SHOP</h2>
+        <div class="profile-card" style="border-left: 5px solid var(--gold); margin-bottom: 15px;">
+            <p style="margin: 0; font-size: 0.8rem; color: var(--silver);">나의 보유 포인트</p>
+            <div id="shop-point" class="point-box" style="font-size: 1.5rem; color: var(--gold);">0 P</div>
+        </div>
+        <div id="item-list" style="max-height: 300px; overflow-y: auto; padding-right: 5px;">
+            </div>
+        <button class="btn-main" style="margin-top: 20px; background: rgba(255,255,255,0.1);" onclick="showPage('main-page')">대시보드로 돌아가기</button>
+    </div>
+
 <script>
-    // 1. 사장님의 진짜 URL (한 번만 선언!)
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPlRs2v8Z3tqp7Hm-yJywMc_xTfEprwVyuaX_J-CyBK-K7Vm_1P-B1AUjuOVPePJ2kmw/exec";
 
     function showPage(pageId) {
@@ -90,61 +110,75 @@
     async function handleLogin() {
         const name = document.getElementById('login-name').value;
         const pw = document.getElementById('login-pw').value;
-        
-        if(!name || !pw) return alert("이름과 비밀번호를 입력하세요!");
+        if(!name || !pw) return alert("입력하세요!");
 
         const btn = document.getElementById('login-btn');
-        btn.innerText = "데이터 동기화 중..."; btn.disabled = true;
+        btn.innerText = "로딩 중..."; btn.disabled = true;
 
         try {
-            // 사장님 스크립트 방식(?name=...&pw=...)에 맞춰서 호출
             const res = await fetch(`${SCRIPT_URL}?name=${encodeURIComponent(name)}&pw=${encodeURIComponent(pw)}`);
             const user = await res.json();
-
-            if (user.error) {
-                alert(user.error); 
-            } else {
-                // ✅ 로그인 성공!
+            if (user.error) { alert(user.error); } 
+            else {
                 document.getElementById('display-name').innerText = user.name;
                 document.getElementById('display-point').innerText = (user.point || 0).toLocaleString() + " P";
                 document.getElementById('display-goal').innerText = "등급: " + (user.grade || "사원");
-                
-                if(user.name === "정승현") {
-                    document.getElementById('admin-only-btn').style.display = "block";
-                }
-                
+                if(user.name === "정승현") document.getElementById('admin-only-btn').style.display = "block";
                 showPage('main-page');
             }
-        } catch (e) {
-            console.error(e);
-            alert("서버 연결 실패! 주소 중복 선언을 확인하세요.");
-        } finally {
-            btn.innerText = "접속하기"; btn.disabled = false;
+        } catch (e) { alert("연결 실패!"); }
+        finally { btn.innerText = "접속하기"; btn.disabled = false; }
+    }
+
+    // 상점 시스템
+    function openShop() {
+        const currentPoint = document.getElementById('display-point').innerText;
+        document.getElementById('shop-point').innerText = currentPoint;
+        
+        const items = [
+            { name: "🧃 시원한 캔음료", desc: "냉장고 음료 택 1", price: 500 },
+            { name: "🍜 컵라면 한 사발", desc: "사장님이 물 부어줌", price: 1500 },
+            { name: "🎶 BGM 선곡권", desc: "아지트 노래 1곡 결정", price: 300 },
+            { name: "⚾ 기아/삼성 응원권", desc: "사장님과 직관 (언젠가)", price: 50000 }
+        ];
+
+        const list = document.getElementById('item-list');
+        list.innerHTML = "";
+        items.forEach(item => {
+            list.innerHTML += `
+                <div class="item-card">
+                    <div class="item-info">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-desc">${item.desc}</div>
+                    </div>
+                    <button class="buy-btn" onclick="buyItem('${item.name}', ${item.price})">${item.price.toLocaleString()}P</button>
+                </div>`;
+        });
+        showPage('shop-page');
+    }
+
+    function buyItem(name, price) {
+        const pText = document.getElementById('shop-point').innerText.replace(/[^0-9]/g, '');
+        const currentP = parseInt(pText);
+        if(currentP < price) return alert("포인트가 부족합니다!");
+        
+        if(confirm(`[${name}]을 구매하시겠습니까?`)) {
+            alert("구매 완료! 사장님께 말씀해주세요.");
+            const newP = currentP - price;
+            document.getElementById('display-point').innerText = newP.toLocaleString() + " P";
+            document.getElementById('shop-point').innerText = newP.toLocaleString() + " P";
         }
     }
 
-    // 회원가입 로직
     async function handleJoin() {
         const btn = document.getElementById('join-btn');
         const form = document.getElementById('join-form');
-        const formData = new FormData(form);
-        
         btn.innerText = "신청 중..."; btn.disabled = true;
-
         try {
-            // 시트로 데이터 전송
-            await fetch(SCRIPT_URL, { 
-                method: 'POST', 
-                mode: 'no-cors', // 구글 스크립트 특성상 no-cors가 필요할 수 있음
-                body: new URLSearchParams(formData) 
-            });
-            alert("입사 신청 완료! 사장님의 승인을 기다리세요.");
-            showPage('login-page');
-        } catch(e) { 
-            alert("신청 실패! 다시 시도하세요."); 
-        } finally { 
-            btn.innerText = "제출하기"; btn.disabled = false; 
-        }
+            await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(form)) });
+            alert("신청 완료!"); showPage('login-page');
+        } catch(e) { alert("실패!"); }
+        finally { btn.innerText = "제출하기"; btn.disabled = false; }
     }
 </script>
 </body>
